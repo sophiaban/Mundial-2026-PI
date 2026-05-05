@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detector de Banderas - Mundial 2026</title>
+  
+  <!-- Librerías -->
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-particle-system-component@master/dist/aframe-particle-system-component.min.js"></script>
+
+  <!-- Estilos CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Changa+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <!-- Header -->
+  <div class="header">
+    <button class="manual-btn" onclick="openManual()" title="Manual de Usuario">
+       Manual
+    </button>
+    <h1> Detector  de Banderas - Mundial 2026</h1>
+    <p>Apunta tu cámara a cualquier bandera de los países participantes en México</p>
+  </div>
+
+  <!-- Banner de detección -->
+  <div class="detection-banner" id="detectionBanner">
+    <h2 id="bannerTitle">¡Bandera Detectada!</h2>
+    <p id="bannerSubtitle">Contenido cargado correctamente</p>
+  </div>
+
+  <!-- Menú flotante -->
+  <div class="floating-menu" id="floatingMenu">
+    <div class="menu-header" id="menuHeader">
+      <span class="menu-header-text">Escanea una bandera</span>
+    </div>
+    <button class="menu-btn" onclick="openMenu('trivia')" title="Trivia / Encuestas">
+      <span class="menu-icon"></span>
+      <span class="menu-label">Trivia</span>
+    </button>
+    <button class="menu-btn" onclick="openMenu('video')" title="Video">
+      <span class="menu-icon"></span>
+      <span class="menu-label">Video</span>
+    </button>
+    <button class="menu-btn" onclick="openMenu('stats')" title="Estadísticas">
+      <span class="menu-icon"></span>
+      <span class="menu-label">Estadísticas</span>
+    </button>
+    <button class="menu-btn" onclick="animateModel(event)" title="Activar/Pausar Animación">      
+      <span class="menu-icon" id="animationIcon"></span>
+      <span class="menu-label">Animación</span>
+    </button>
+
+    <button class="menu-btn" onclick="triggerCelebration()" title="Celebración">
+      <span class="menu-icon">🎊</span>
+      <span class="menu-label">Celebración</span>
+    </button>
+</div>
+ 
+  <div class="modal" id="triviaModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('triviaModal')">×</button>
+      <h2 id="triviaTitle">Trivia</h2>
+      <div class="trivia-container" id="triviaContainer">
+
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal" id="videoModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('videoModal')">×</button>
+      <h2 id="videoTitle">Video</h2>
+      <div class="video-container" id="videoContainer">
+        <iframe id="countryVideo" width="100%" height="400" frameborder="0" allowfullscreen></iframe>
+      </div>
+      <div class="video-filters">
+        <button class="filter-btn" onclick="applyVideoFilter('none', this)">Normal</button>
+        <button class="filter-btn" onclick="applyVideoFilter('grayscale', this)">Desenfoque</button>
+        <button class="filter-btn" onclick="applyVideoFilter('sepia', this)">Camara termica</button>
+        <button class="filter-btn" onclick="applyVideoFilter('saturate', this)">Saturación Alta</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal" id="statsModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('statsModal')">×</button>
+      <h2 id="statsTitle">Estadísticas</h2>
+      <div class="stats-container" id="statsContainer">
+      
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Manual de Usuario -->
+  <div class="modal manual-modal" id="manualModal">
+    <div class="modal-content manual-content">
+      <button class="close-btn" onclick="closeModal('manualModal')">×</button>
+      <div class="manual-container" id="manualContainer">
+        <h1>Manual de Usuario</h1>
+        <h2>Aplicación Web — Mundial 2026</h2>
+        
+        <section>
+          <h3>1. Introducción</h3>
+          <p>Bienvenido a la aplicación de Realidad Aumentada del Mundial 2026. Esta herramienta interactiva permite escanear imágenes, pósters o elementos relacionados con el torneo para desplegar modelos 3D, animaciones, trivias, videos y contenido informativo.</p>
+          <p>Este manual tiene como objetivo guiar al usuario en el uso correcto y eficiente de todas las funcionalidades de la aplicación.</p>
+        </section>
+
+        <section>
+          <h3>2. Requisitos del Sistema</h3>
+          <h4>Dispositivos compatibles:</h4>
+          <ul>
+            <li>Teléfonos y tabletas Android (versión 8.0 o superior).</li>
+            <li>iPhone/iPad con iOS 13 o superior.</li>
+            <li>Navegadores compatibles: Chrome, Safari, Edge, Firefox.</li>
+          </ul>
+          <h4>Permisos necesarios:</h4>
+          <ul>
+            <li>Acceso a cámara (para escaneo AR).</li>
+            <li>Acceso a internet (para cargar modelos, videos o estadísticas).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>3. Inicio y Navegación</h3>
+          <p>Al ingresar a la URL de la aplicación, la cámara se activa automáticamente.</p>
+          <h4>Funcionamiento inmediato:</h4>
+          <ul>
+            <li>La aplicación no tiene botón de Escanear.</li>
+            <li>La cámara inicia automáticamente al cargar la página.</li>
+            <li>En pantalla aparece un cuadro de escaneo que indica al usuario dónde colocar la bandera.</li>
+          </ul>
+          <h4>Una vez que el sistema detecta la bandera:</h4>
+          <ul>
+            <li>Se muestra la bandera identificada en pantalla.</li>
+            <li>Se despliega el modelo 3D correspondiente.</li>
+            <li>El modelo inicia con su animación predeterminada.</li>
+          </ul>
+          <h4>Menú inferior:</h4>
+          <p>Un menú fijo ubicado en la parte baja de la pantalla con las siguientes opciones:</p>
+          <ul>
+            <li><strong>Trivia</strong> — Muestra preguntas relacionadas al país escaneado.</li>
+            <li><strong>Animación</strong> — Activa o cambia animaciones del modelo.</li>
+            <li><strong>Video</strong> — Reproduce un video temático del país.</li>
+            <li><strong>Estadísticas</strong> — Muestra datos relacionados al equipo, jugadores o mundiales.</li>
+          </ul>
+          <p>El menú cambia dinámicamente según la bandera detectada.</p>
+        </section>
+
+        <section>
+          <h3>4. Función de Escaneo </h3>
+          <h4>Cómo usar el modo AR:</h4>
+          <ul>
+            <li>Presione el botón "Escanear".</li>
+            <li>Permita el acceso a la cámara.</li>
+            <li>Apunte el dispositivo hacia la imagen o marcador relacionado al Mundial 2026.</li>
+          </ul>
+          <p>La aplicación detectará el elemento y mostrará contenido AR como:</p>
+          <ul>
+            <li>Modelos 3D (estadios, trofeos, balones, jugadores).</li>
+            <li>Animaciones.</li>
+            <li>Información emergente.</li>
+            <li>Botones interactivos.</li>
+          </ul>
+          <h4>Consejos para escanear correctamente:</h4>
+          <ul>
+            <li>Asegúrese de estar en un lugar bien iluminado.</li>
+            <li>Mantenga el marcador completamente visible.</li>
+            <li>Evite movimientos bruscos.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>5. Interfaz AR y Botones Interactivos</h3>
+          <p>Una vez detectado el marcador, aparecerán elementos interactivos como:</p>
+          <ol>
+            <li><strong>Botón "Reproducir Video"</strong> — Muestra un video relacionado con el equipo o jugador.</li>
+            <li><strong>Botón "Estadísticas"</strong> — Despliega datos relevantes del Mundial, partidos o jugadores.</li>
+            <li><strong>Botón "Animar Modelo"</strong> — Activa animaciones 3D (celebración, movimiento, rotación, etc.).</li>
+            <li><strong>Botón "Trivia AR"</strong> — Muestra una pregunta aleatoria relacionada a los mundiales.</li>
+            <li><strong>Botón "Siguiente Pregunta"</strong> — Cambia a una nueva pregunta dentro del modo trivia.</li>
+          </ol>
+        </section>
+
+        <section>
+          <h3>6. Modo Trivia y Encuestas</h3>
+          <p>La aplicación contiene 5 trivias diferentes y selecciona una al azar.</p>
+          <h4>Cómo usar la trivia:</h4>
+          <ul>
+            <li>Ingrese desde el menú principal o desde AR.</li>
+            <li>Se mostrará una pregunta y opciones múltiples.</li>
+            <li>Seleccione una respuesta.</li>
+          </ul>
+          <p>La app mostrará:</p>
+          <ul>
+            <li>Respuesta correcta/incorrecta.</li>
+            <li>Botón para siguiente pregunta.</li>
+          </ul>
+          <p>Cada trivia contiene 5 preguntas por país, dependiendo del contenido asociado.</p>
+        </section>
+
+        <section>
+          <h3>7. Modo Videos</h3>
+          <p>Permite ver videos temáticos del Mundial 2026 o históricos asignados a cada país.</p>
+          <h4>Opciones disponibles:</h4>
+          <ul>
+            <li>Reproducción de video mediante URL.</li>
+            <li>Aplicación de filtros de color en tiempo real:
+              <ul>
+                <li>Blanco y negro.</li>
+                <li>Sepia.</li>
+                <li>Saturación alta.</li>
+              </ul>
+            </li>
+          </ul>
+          <p>El usuario puede activar o desactivar cada filtro desde el menú inferior cuando el video está disponible para el país detectado.</p>
+        </section>
+
+        <section>
+          <h3>9. Ajustes de la Aplicación</h3>
+          <p>Incluye:</p>
+          <ul>
+            <li>Reiniciar tutorial.</li>
+            <li>Restablecer posición de objetos AR.</li>
+            <li>Activar/desactivar sonido.</li>
+            <li>Idioma.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>10. Solución de Problemas</h3>
+          <h4>No se muestra el modelo AR:</h4>
+          <ul>
+            <li>Verifique que el marcador esté iluminado.</li>
+            <li>Revise que la cámara tenga permisos.</li>
+            <li>Limpie la lente de la cámara.</li>
+          </ul>
+          <h4>Los botones no funcionan:</h4>
+          <ul>
+            <li>Asegúrese de que un marcador esté detectado.</li>
+            <li>Espere a que cargue el contenido.</li>
+          </ul>
+          <h4>Video no carga:</h4>
+          <ul>
+            <li>Revise su conexión a Internet.</li>
+            <li>Verifique que la URL esté activa.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>11. Seguridad y Privacidad</h3>
+          <ul>
+            <li>La aplicación solo usa la cámara para detectar marcadores.</li>
+            <li>No almacena fotos ni videos del usuario.</li>
+            <li>No recopila datos personales.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>12. Créditos</h3>
+          <p><strong>Aplicación desarrollada por:</strong> Juan Eduardo Silva De Leon</p>
+          <p><strong>Proyecto del curso:</strong> Procesamiento de Imágenes – LMAD 2025</p>
+          <p><strong>Universidad Autónoma de Nuevo León</strong></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Información del país -->
+  <div class="country-info" id="countryInfo">
+    <button class="close-btn" onclick="closeCountryInfo()">×</button>
+    <div class="info-content">
+      <h2 id="infoTitle">🇦🇷 Argentina</h2>
+      <div class="info-stats" id="infoStats">
+        <!-- Las estadísticas se llenan dinámicamente -->
+      </div>
+      <p id="infoDescription" style="line-height: 1.6; margin-top: 15px;">
+        Información sobre el país y su participación en el Mundial 2026.
+      </p>
+    </div>
+  </div>
+
+  <!-- Escena AR Principal -->
+  <div class="ar-container">
+    <a-scene 
+      mindar-image="imageTargetSrc: ./assets/targets/targets.mind; 
+                    autoStart: true; 
+                    uiScanning: yes; 
+                    uiLoading: yes; 
+                    filterMinCF: 0.001; 
+                    filterBeta: 0.001;"
+      color-space="sRGB" 
+      renderer="colorManagement: true, physicallyCorrectLights" 
+      vr-mode-ui="enabled: false" 
+      device-orientation-permission-ui="enabled: false"
+      xr-mode-ui="enabled: false">
+      
+      <a-assets>
+        <!-- Imágenes de banderas -->
+        <img id="argentina-flag" src="./assets/images/00-argentina.png" crossorigin="anonymous">
+        <img id="australia-flag" src="./assets/images/01-australia.png" crossorigin="anonymous">
+        <img id="brasil-flag" src="./assets/images/02-brasil.png" crossorigin="anonymous">
+        <img id="canada-flag" src="./assets/images/03-canada.png" crossorigin="anonymous">
+        <img id="colombia-flag" src="./assets/images/04-colombia.png" crossorigin="anonymous">
+        <img id="corea-del-sur-flag" src="./assets/images/05-corea-del-sur.png" crossorigin="anonymous">
+        <img id="ecuador-flag" src="./assets/images/06-ecuador.png" crossorigin="anonymous">
+        <img id="espana-flag" src="./assets/images/07-espana.png" crossorigin="anonymous">
+        <img id="iran-flag" src="./assets/images/08-iran.png" crossorigin="anonymous">
+        <img id="japon-flag" src="./assets/images/09-japon.png" crossorigin="anonymous">
+        <img id="jordania-flag" src="./assets/images/10-jordania.png" crossorigin="anonymous">
+        <img id="marruecos-flag" src="./assets/images/11-marruecos.png" crossorigin="anonymous">
+        <img id="mexico-flag" src="./assets/images/12-mexico.png" crossorigin="anonymous">
+        <img id="nueva-zelanda-flag" src="./assets/images/13-nueva-zelanda.png" crossorigin="anonymous">
+        <img id="paraguay-flag" src="./assets/images/14-paraguay.png" crossorigin="anonymous">
+        <img id="tunez-flag" src="./assets/images/15-tunez.png" crossorigin="anonymous">
+        <img id="uruguay-flag" src="./assets/images/16-uruguay.png" crossorigin="anonymous">
+        <img id="usa-flag" src="./assets/images/17-usa.png" crossorigin="anonymous">
+        <img id="uzbekistan-flag" src="./assets/images/18-uzbekistan.png" crossorigin="anonymous">
+        
+        <!-- Modelos 3D -->
+        <a-asset-item id="argentina-model" src="./assets/models/argentina.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="australia-model" src="./assets/models/australia.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="brasil-model" src="./assets/models/brasil.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="canada-model" src="./assets/models/canada.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="colombia-model" src="./assets/models/colombia.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="corea-del-sur-model" src="./assets/models/futbol.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="ecuador-model" src="./assets/models/ecuador.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="espana-model" src="./assets/models/espana.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="iran-model" src="./assets/models/iran.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="japon-model" src="./assets/models/japon.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="jordania-model" src="./assets/models/jordania.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="marruecos-model" src="./assets/models/marruecos.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="mexico-model" src="./assets/models/mexico.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="nueva-zelanda-model" src="./assets/models/nueva-zelanda.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="paraguay-model" src="./assets/models/paraguay.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="tunez-model" src="./assets/models/tunez.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="uruguay-model" src="./assets/models/uruguay.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="usa-model" src="./assets/models/usa.glb" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="uzbekistan-model" src="./assets/models/uzbekistan.glb" crossorigin="anonymous"></a-asset-item>
+      </a-assets>
+
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <!-- TARGET 0: ARGENTINA -->
+      <a-entity mindar-image-target="targetIndex: 0">
+        <a-plane src="#argentina-flag" 
+        position="0 0 0" height="0.552" 
+        width="1" rotation="0 0 0"
+        material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-gltf-model 
+          id="argentina-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02"  
+          src="#argentina-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇦🇷 Argentina" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="argentina">
+            <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+            <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+          </a-entity>
+        </a-entity>
+
+      <!-- TARGET 1: AUSTRALIA -->
+      <a-entity mindar-image-target="targetIndex: 1">
+        <a-plane 
+          src="#australia-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="australia-3d"
+          position="0 0.4 0.1" 
+          scale="0.3 0.3 0.3" 
+          src="#australia-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇦🇺 Australia" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="australia">
+            <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+            <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+          </a-entity>
+        </a-entity>
+
+      <!-- TARGET 2: BRASIL -->
+      <a-entity mindar-image-target="targetIndex: 2">
+        <a-plane 
+          src="#brasil-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+                
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="brasil-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#corea-del-sur-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0 0.55 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇧🇷 Brasil" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="brasil">
+            <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+            <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+          </a-entity>
+        </a-entity>
+
+      <!-- TARGET 3: CANADÁ -->
+      <a-entity mindar-image-target="targetIndex: 3">
+        <a-plane 
+          src="#canada-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="canada-3d"
+          position="0 0.4 0.1" 
+          scale="0.5 0.5 0.5" 
+          src="#canada-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇨🇦 Canada" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="canada">
+            <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+            <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+          </a-entity>
+        </a-entity>
+
+      <!-- TARGET 4: COLOMBIA -->
+      <a-entity mindar-image-target="targetIndex: 4">
+        <a-plane 
+          src="#colombia-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="colombia-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#colombia-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇨🇴 Colombia" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="colombia">
+            <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+            <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+          </a-entity>
+        </a-entity>
+
+      <!-- TARGET 5: COREA DEL SUR -->
+      <a-entity mindar-image-target="targetIndex: 5">
+        <a-plane 
+          src="#corea-del-sur-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="corea-del-sur-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#corea-del-sur-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇰🇷 Corea del Sur" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="corea-del-sur">
+            <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+            <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+          </a-entity>
+        </a-entity>
+
+      <!-- TARGET 6: ECUADOR -->
+      <a-entity mindar-image-target="targetIndex: 6">
+        <a-plane 
+          src="#ecuador-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="ecuador-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#corea-del-sur-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇪🇨 Ecuador" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="ecuador">
+            <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+            <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+          </a-entity>
+        </a-entity>
+
+      <!-- TARGET 7: ESPAÑA -->
+     <a-entity mindar-image-target="targetIndex: 7">
+        <a-plane 
+          src="#espana-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="espana-3d"
+           position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#espana-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+
+        <a-text 
+          value="🇪🇸 Espana" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="espana">
+          <a-ring color="#AA151B" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 8: IRÁN -->
+      <a-entity mindar-image-target="targetIndex: 8">
+        <a-plane 
+          src="#iran-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="iran-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#corea-del-sur-model"
+          animation="property: rotation; to: 0 0 360; loop: true; dur: 5500; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2200; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇮🇷 Iran" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="iran">
+          <a-ring color="#DA0000" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 9: JAPÓN -->
+      <a-entity mindar-image-target="targetIndex: 9">
+        <a-plane 
+          src="#japon-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        <a-entity 
+          position="0 0.5 0.2" 
+          particle-system="preset: default; color: #FFFFFF, #FFFFFF; particleCount: 300; size: 0.05; velocityValue: 0 2 0; accelerationValue: 0 -2 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="japon-3d"
+          position="0 0.4 0.1" 
+          scale="0.01 0.01 0.01" 
+          src="#japon-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇯🇵 Japon" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="japon">
+          <a-ring color="#BC002D" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 10: JORDANIA -->
+      <a-entity mindar-image-target="targetIndex: 10">
+        <a-plane 
+          src="#jordania-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="jordania-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#corea-del-sur-model"
+          animation="property: rotation; to: 360 0 0; loop: true; dur: 5000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 1800; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇯🇴 Jordania" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="jordania">
+          <a-ring color="#007A3D" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 11: MARRUECOS -->
+      <a-entity mindar-image-target="targetIndex: 11">
+        <a-plane 
+          src="#marruecos-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="marruecos-3d"
+          position="0 0.4 0.1"
+          scale="0.02 0.02 0.02" 
+          src="#corea-del-sur-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0 0.55 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇲🇦 Marruecos" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="marruecos">
+          <a-ring color="#C1272D" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 12: MEXICO -->
+      <a-entity mindar-image-target="targetIndex: 12">
+        <!-- Plano de la bandera (Fondo) -->
+        <a-plane src="#mexico-flag" 
+        position="0 0 0" 
+        height="0.552" 
+        width="1" 
+        rotation="0 0 0"
+        material="transparent: true; 
+        opacity: 0.9; 
+        side: double">
+      </a-plane>
+      
+        <!-- partículas-->
+        <a-entity 
+        position="0 1.5 0"
+        particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+      
+        <!-- MODELO -->
+        <a-gltf-model 
+            id="mexico-3d" 
+            position="0 0.4 0.1" 
+            scale="0.05 0.05 0.05" 
+            src="#mexico-model"
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+            animation__bounce="property: position; to: 0 0.55 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+      
+        <!-- Texto-->
+        <a-text value="🇲🇽 Mexico" position="0 -0.4 0" scale="0.8 0.8 0.8" color="#000000" align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+      
+        <!-- Botón de info -->
+        <a-entity position="0 0.7 0" 
+        class="info-button" data-country="mexico">
+          <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 13: NUEVA ZELANDA -->
+      <a-entity mindar-image-target="targetIndex: 13">
+        <a-plane 
+          src="#nueva-zelanda-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="nueva-zelanda-3d"
+          position="0 0.4 0.1" 
+          scale="0.05 0.05 0.05" 
+          src="#nueva-zelanda-model"
+          animation="property: rotation; to: 360 0 0; loop: true; dur: 5000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 1800; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇳🇿 Nueva Zelanda" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="nueva-zelanda">
+          <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 14: PARAGUAY -->
+      <a-entity mindar-image-target="targetIndex: 14">
+        <a-plane 
+          src="#paraguay-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="paraguay-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#corea-del-sur-model"
+          animation="property: rotation; to: 360 0 0; loop: true; dur: 5000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 1800; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇵🇾 Paraguay" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="paraguay">
+          <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 15: TÚNEZ -->
+      <a-entity mindar-image-target="targetIndex: 15">
+        <a-plane 
+          src="#tunez-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="tunez-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#tunez-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇹🇳 Tunez" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="tunez">
+          <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+
+      <!-- TARGET 16: URUGUAY -->
+      <a-entity mindar-image-target="targetIndex: 16">
+        <a-plane 
+          src="#uruguay-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="uruguay-3d"
+          position="0 0.1 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#uruguay-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0 0.55 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇺🇾 Uruguay" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="uruguay">
+          <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 17: ESTADOS UNIDOS -->
+      <a-entity mindar-image-target="targetIndex: 17">
+        <a-plane 
+          src="#usa-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="usa-3d"
+          position="0 0.4 0.1" 
+          scale="0.08 0.08 0.08" 
+          src="#usa-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 5500; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2200; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇺🇸 Estados Unidos" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="usa">
+          <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- TARGET 18: UZBEKISTÁN -->
+      <a-entity mindar-image-target="targetIndex: 18">
+        <a-plane 
+          src="#uzbekistan-flag" 
+          position="0 0 0" 
+          height="0.552" 
+          width="1" 
+          rotation="0 0 0"
+          material="transparent: true; opacity: 0.9; side: double">
+        </a-plane>
+        
+        <a-entity 
+          position="0 2.5 0" 
+          particle-system="preset: snow; color: #FFFFFF, #FFFFFF; particleCount: 2000; size: 0.8; velocityValue: 0 15 0; accelerationValue: 0 -15 0; enabled: false">
+        </a-entity>
+        
+        <a-gltf-model 
+          id="uzbekistan-3d"
+          position="0 0.4 0.1" 
+          scale="0.02 0.02 0.02" 
+          src="#uzbekistan-model"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
+          animation__bounce="property: position; to: 0.6 0.5 0.1; dur: 2000; loop: true; dir: alternate">
+        </a-gltf-model>
+        
+        <a-text 
+          value="🇺🇿 Uzbekistan" 
+          position="0 -0.4 0" 
+          scale="0.8 0.8 0.8" 
+          color="#000000"
+          align="center"
+          font="https://cdn.aframe.io/fonts/Roboto-msdf.json">
+        </a-text>
+        
+        <a-entity 
+          position="0 0.7 0" 
+          class="info-button" 
+          data-country="uzbekistan">
+          <a-ring color="#006847" radius-inner="0.04" radius-outer="0.06"></a-ring>
+          <a-text value="ℹ️" position="0 0 0.001" align="center" scale="1.5 1.5 1.5"></a-text>
+        </a-entity>
+      </a-entity>
+
+  </a-scene> 
+</div> 
+<script src="script.js"></script>
+</body>
+</html>
